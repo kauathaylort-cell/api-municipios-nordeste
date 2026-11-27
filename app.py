@@ -1,292 +1,414 @@
+"""
+Atividade Prática 01: Municípios do Nordeste
+Gerenciamento de Municípios (Base em Memória) com Flask.
 
-from flask import Flask, request, jsonify, Response
+Os dados ficam em um dicionário Python na memória de execução.
+Ao reiniciar o servidor, os dados voltam ao estado inicial.
+"""
 import json
 
+from flask import Flask, Response, jsonify, render_template, request
+
 app = Flask(__name__)
+app.json.ensure_ascii = False          # mantém acentos no JSON
+app.json.sort_keys = False             # mantém a ordem de inserção
 
-# ==========================================
-# BASE DE DADOS EM MEMÓRIA
-# ==========================================
-
+# ---------------------------------------------------------------------------
+# BASE INICIAL DE DADOS (30 municípios do Nordeste)
+# ---------------------------------------------------------------------------
 municipios_nordeste_dataset = {
     "metadados": {
         "regiao": "Nordeste",
         "pais": "Brasil",
-        "total_municipios": 2,
-        "fonte_dados_populacao": "IBGE"
+        "total_municipios": 30,
+        "fonte_dados_populacao": "IBGE",
     },
-
     "municipios": {
         "Fortaleza": {
             "id_ibge": 2304400,
             "estado": "Ceará",
             "sigla_uf": "CE",
             "capital": True,
-            "populacao_estimada": 2582360
+            "populacao_estimada": 2582360,
         },
-
         "Salvador": {
             "id_ibge": 2927408,
             "estado": "Bahia",
             "sigla_uf": "BA",
             "capital": True,
-            "populacao_estimada": 2559945
-        }
-    }
+            "populacao_estimada": 2559945,
+        },
+        "São Luís": {
+            "id_ibge": 2111300,
+            "estado": "Maranhão",
+            "sigla_uf": "MA",
+            "capital": True,
+            "populacao_estimada": 1037775,
+        },
+        "Teresina": {
+            "id_ibge": 2211001,
+            "estado": "Piauí",
+            "sigla_uf": "PI",
+            "capital": True,
+            "populacao_estimada": 866300,
+        },
+        "Natal": {
+            "id_ibge": 2408102,
+            "estado": "Rio Grande do Norte",
+            "sigla_uf": "RN",
+            "capital": True,
+            "populacao_estimada": 751300,
+        },
+        "João Pessoa": {
+            "id_ibge": 2507507,
+            "estado": "Paraíba",
+            "sigla_uf": "PB",
+            "capital": True,
+            "populacao_estimada": 833932,
+        },
+        "Recife": {
+            "id_ibge": 2611606,
+            "estado": "Pernambuco",
+            "sigla_uf": "PE",
+            "capital": True,
+            "populacao_estimada": 1488920,
+        },
+        "Maceió": {
+            "id_ibge": 2704302,
+            "estado": "Alagoas",
+            "sigla_uf": "AL",
+            "capital": True,
+            "populacao_estimada": 957916,
+        },
+        "Aracaju": {
+            "id_ibge": 2800308,
+            "estado": "Sergipe",
+            "sigla_uf": "SE",
+            "capital": True,
+            "populacao_estimada": 602757,
+        },
+        "Feira de Santana": {
+            "id_ibge": 2910800,
+            "estado": "Bahia",
+            "sigla_uf": "BA",
+            "capital": False,
+            "populacao_estimada": 616272,
+        },
+        "Vitória da Conquista": {
+            "id_ibge": 2933307,
+            "estado": "Bahia",
+            "sigla_uf": "BA",
+            "capital": False,
+            "populacao_estimada": 370879,
+        },
+        "Camaçari": {
+            "id_ibge": 2905701,
+            "estado": "Bahia",
+            "sigla_uf": "BA",
+            "capital": False,
+            "populacao_estimada": 300372,
+        },
+        "Juazeiro": {
+            "id_ibge": 2918407,
+            "estado": "Bahia",
+            "sigla_uf": "BA",
+            "capital": False,
+            "populacao_estimada": 237821,
+        },
+        "Ilhéus": {
+            "id_ibge": 2913606,
+            "estado": "Bahia",
+            "sigla_uf": "BA",
+            "capital": False,
+            "populacao_estimada": 178649,
+        },
+        "Caucaia": {
+            "id_ibge": 2303709,
+            "estado": "Ceará",
+            "sigla_uf": "CE",
+            "capital": False,
+            "populacao_estimada": 355679,
+        },
+        "Juazeiro do Norte": {
+            "id_ibge": 2307304,
+            "estado": "Ceará",
+            "sigla_uf": "CE",
+            "capital": False,
+            "populacao_estimada": 286120,
+        },
+        "Maracanaú": {
+            "id_ibge": 2307650,
+            "estado": "Ceará",
+            "sigla_uf": "CE",
+            "capital": False,
+            "populacao_estimada": 234392,
+        },
+        "Sobral": {
+            "id_ibge": 2312908,
+            "estado": "Ceará",
+            "sigla_uf": "CE",
+            "capital": False,
+            "populacao_estimada": 203023,
+        },
+        "Olinda": {
+            "id_ibge": 2609600,
+            "estado": "Pernambuco",
+            "sigla_uf": "PE",
+            "capital": False,
+            "populacao_estimada": 349976,
+        },
+        "Jaboatão dos Guararapes": {
+            "id_ibge": 2607901,
+            "estado": "Pernambuco",
+            "sigla_uf": "PE",
+            "capital": False,
+            "populacao_estimada": 643759,
+        },
+        "Caruaru": {
+            "id_ibge": 2604106,
+            "estado": "Pernambuco",
+            "sigla_uf": "PE",
+            "capital": False,
+            "populacao_estimada": 378052,
+        },
+        "Petrolina": {
+            "id_ibge": 2611101,
+            "estado": "Pernambuco",
+            "sigla_uf": "PE",
+            "capital": False,
+            "populacao_estimada": 386786,
+        },
+        "Paulista": {
+            "id_ibge": 2610707,
+            "estado": "Pernambuco",
+            "sigla_uf": "PE",
+            "capital": False,
+            "populacao_estimada": 342167,
+        },
+        "Campina Grande": {
+            "id_ibge": 2504009,
+            "estado": "Paraíba",
+            "sigla_uf": "PB",
+            "capital": False,
+            "populacao_estimada": 419379,
+        },
+        "Santa Rita": {
+            "id_ibge": 2513703,
+            "estado": "Paraíba",
+            "sigla_uf": "PB",
+            "capital": False,
+            "populacao_estimada": 149000,
+        },
+        "Mossoró": {
+            "id_ibge": 2408003,
+            "estado": "Rio Grande do Norte",
+            "sigla_uf": "RN",
+            "capital": False,
+            "populacao_estimada": 264577,
+        },
+        "Parnamirim": {
+            "id_ibge": 2403251,
+            "estado": "Rio Grande do Norte",
+            "sigla_uf": "RN",
+            "capital": False,
+            "populacao_estimada": 252716,
+        },
+        "Imperatriz": {
+            "id_ibge": 2105302,
+            "estado": "Maranhão",
+            "sigla_uf": "MA",
+            "capital": False,
+            "populacao_estimada": 273110,
+        },
+        "Parnaíba": {
+            "id_ibge": 2207702,
+            "estado": "Piauí",
+            "sigla_uf": "PI",
+            "capital": False,
+            "populacao_estimada": 162159,
+        },
+        "Arapiraca": {
+            "id_ibge": 2700300,
+            "estado": "Alagoas",
+            "sigla_uf": "AL",
+            "capital": False,
+            "populacao_estimada": 234309,
+        },
+    },
 }
 
+CAMPOS_OBRIGATORIOS = ("id_ibge", "estado", "sigla_uf", "populacao_estimada")
 
-# ==========================================
-# FUNÇÃO AUXILIAR
-# ==========================================
+
+# ---------------------------------------------------------------------------
+# FUNÇÕES AUXILIARES
+# ---------------------------------------------------------------------------
+def municipios():
+    return municipios_nordeste_dataset["municipios"]
+
 
 def atualizar_total():
-    """Atualiza a quantidade de municípios cadastrados."""
-    municipios_nordeste_dataset["metadados"]["total_municipios"] = len(
-        municipios_nordeste_dataset["municipios"]
-    )
+    """Mantém o campo total_municipios coerente com o dicionário."""
+    municipios_nordeste_dataset["metadados"]["total_municipios"] = len(municipios())
 
 
-# ==========================================
-# PÁGINA INICIAL
-# ==========================================
-
-@app.route("/", methods=["GET"])
-def inicio():
-    return """
-    <h1>API de Municípios do Nordeste</h1>
-
-    <h2>Operações disponíveis</h2>
-
-    <ul>
-        <li>GET /municipios - Listar municípios</li>
-        <li>GET /municipios?uf=CE - Filtrar por estado</li>
-        <li>GET /municipios/Fortaleza - Consultar município</li>
-        <li>POST /municipios - Cadastrar município</li>
-        <li>PATCH /municipios/Fortaleza - Atualizar município</li>
-        <li>DELETE /municipios/Fortaleza - Excluir município</li>
-    </ul>
-
-    <h2>Download dos dados</h2>
-
-    <a href="/municipios.json">
-        Baixar todos os municípios em JSON
-    </a>
-    """
+def achar_chave(nome):
+    """Procura o município pela chave (sem diferenciar maiúsculas/minúsculas)."""
+    nome = (nome or "").strip()
+    if nome in municipios():
+        return nome
+    for chave in municipios():
+        if chave.lower() == nome.lower():
+            return chave
+    return None
 
 
-# ==========================================
-# 1. LISTAR TODOS / FILTRAR POR ESTADO
-# GET /municipios
-# ==========================================
+def to_bool(valor):
+    if isinstance(valor, str):
+        return valor.strip().lower() in ("true", "1", "sim", "on", "yes")
+    return bool(valor)
 
+
+def validar_campos(dados, parcial=False):
+    """Valida/converte os campos. Retorna (dados_limpos, erro)."""
+    limpos = {}
+    if not parcial:
+        faltando = [c for c in CAMPOS_OBRIGATORIOS if c not in dados or dados[c] in ("", None)]
+        if faltando:
+            return None, f"Campos obrigatórios ausentes: {', '.join(faltando)}"
+
+    try:
+        if "id_ibge" in dados:
+            limpos["id_ibge"] = int(dados["id_ibge"])
+        if "populacao_estimada" in dados:
+            limpos["populacao_estimada"] = int(dados["populacao_estimada"])
+    except (TypeError, ValueError):
+        return None, "id_ibge e populacao_estimada devem ser números inteiros."
+
+    if "estado" in dados:
+        estado = str(dados["estado"]).strip()
+        if not estado:
+            return None, "O campo estado não pode ficar vazio."
+        limpos["estado"] = estado
+    if "sigla_uf" in dados:
+        uf = str(dados["sigla_uf"]).strip().upper()
+        if len(uf) != 2:
+            return None, "sigla_uf deve ter 2 letras (ex.: CE)."
+        limpos["sigla_uf"] = uf
+    if "capital" in dados:
+        limpos["capital"] = to_bool(dados["capital"])
+    elif not parcial:
+        limpos["capital"] = False
+    return limpos, None
+
+
+# ---------------------------------------------------------------------------
+# PÁGINA (interface web)
+# ---------------------------------------------------------------------------
+@app.route("/")
+def index():
+    atualizar_total()
+    return render_template("index.html")
+
+
+@app.route("/metadados", methods=["GET"])
+def get_metadados():
+    atualizar_total()
+    return jsonify(municipios_nordeste_dataset["metadados"])
+
+
+# ---------------------------------------------------------------------------
+# API REST
+# ---------------------------------------------------------------------------
 @app.route("/municipios", methods=["GET"])
 def listar_municipios():
-
-    municipios = municipios_nordeste_dataset["municipios"]
-
-    # Obtém o parâmetro UF da URL
+    """Lista todos ou filtra por UF (?uf=CE)."""
     uf = request.args.get("uf")
-
-    # Se houver UF, filtra os municípios
     if uf:
-        resultado = {}
+        uf = uf.strip().upper()
+        filtrados = {}
+        for nome, dados in municipios().items():
+            if dados["sigla_uf"] == uf:
+                filtrados[nome] = dados
+        return jsonify(filtrados)
+    return jsonify(municipios())
 
-        for nome, dados in municipios.items():
-            if dados["sigla_uf"].upper() == uf.upper():
-                resultado[nome] = dados
-
-        return jsonify(resultado), 200
-
-    # Caso não exista filtro, retorna todos
-    return jsonify(municipios), 200
-
-
-# ==========================================
-# 2. CONSULTAR MUNICÍPIO POR NOME
-# GET /municipios/<nome>
-# ==========================================
 
 @app.route("/municipios/<nome>", methods=["GET"])
 def consultar_municipio(nome):
+    chave = achar_chave(nome)
+    if chave is None:
+        return jsonify({"erro": f"Município '{nome}' não encontrado."}), 404
+    return jsonify({chave: municipios()[chave]})
 
-    municipios = municipios_nordeste_dataset["municipios"]
-
-    # Busca diretamente pela chave
-    if nome in municipios:
-        return jsonify({
-            nome: municipios[nome]
-        }), 200
-
-    return jsonify({
-        "erro": "Município não encontrado."
-    }), 404
-
-
-# ==========================================
-# 3. CADASTRAR NOVO MUNICÍPIO
-# POST /municipios
-# ==========================================
 
 @app.route("/municipios", methods=["POST"])
 def cadastrar_municipio():
+    corpo = request.get_json(silent=True)
+    if not isinstance(corpo, dict):
+        return jsonify({"erro": "Envie um JSON válido no corpo da requisição."}), 400
 
-    dados = request.get_json(silent=True)
+    nome = str(corpo.get("nome", "")).strip()
+    if not nome:
+        return jsonify({"erro": "O campo 'nome' é obrigatório."}), 400
+    if achar_chave(nome) is not None:
+        return jsonify({"erro": f"Município '{nome}' já está cadastrado."}), 409
 
-    if not isinstance(dados, dict):
-        return jsonify({
-            "erro": "Envie os dados em formato JSON."
-        }), 400
+    dados, erro = validar_campos(corpo)
+    if erro:
+        return jsonify({"erro": erro}), 400
 
-    nome = dados.get("nome")
-
-    if not isinstance(nome, str) or not nome.strip():
-        return jsonify({
-            "erro": "O campo nome é obrigatório."
-        }), 400
-
-    nome = nome.strip()
-
-    municipios = municipios_nordeste_dataset["municipios"]
-
-    # Verifica se o município já existe
-    if nome in municipios:
-        return jsonify({
-            "erro": "Este município já está cadastrado."
-        }), 409
-
-    # Campos obrigatórios
-    campos_obrigatorios = [
-        "id_ibge",
-        "estado",
-        "sigla_uf",
-        "capital",
-        "populacao_estimada"
-    ]
-
-    for campo in campos_obrigatorios:
-        if campo not in dados:
-            return jsonify({
-                "erro": f"O campo {campo} é obrigatório."
-            }), 400
-
-    # Cria o novo município no dicionário
-    municipios[nome] = {
+    municipios()[nome] = {
         "id_ibge": dados["id_ibge"],
         "estado": dados["estado"],
         "sigla_uf": dados["sigla_uf"],
         "capital": dados["capital"],
-        "populacao_estimada": dados["populacao_estimada"]
+        "populacao_estimada": dados["populacao_estimada"],
     }
-
     atualizar_total()
+    return jsonify({"mensagem": "Município cadastrado com sucesso.", nome: municipios()[nome]}), 201
 
-    return jsonify({
-        "mensagem": "Município cadastrado com sucesso!",
-        "municipio": {
-            nome: municipios[nome]
-        }
-    }), 201
-
-
-# ==========================================
-# 4. ATUALIZAR MUNICÍPIO
-# PATCH /municipios/<nome>
-# ==========================================
 
 @app.route("/municipios/<nome>", methods=["PATCH"])
 def atualizar_municipio(nome):
+    chave = achar_chave(nome)
+    if chave is None:
+        return jsonify({"erro": f"Município '{nome}' não encontrado."}), 404
 
-    municipios = municipios_nordeste_dataset["municipios"]
+    corpo = request.get_json(silent=True)
+    if not isinstance(corpo, dict) or not corpo:
+        return jsonify({"erro": "Envie um JSON com os campos a atualizar."}), 400
 
-    # Verifica se o município existe
-    if nome not in municipios:
-        return jsonify({
-            "erro": "Município não encontrado."
-        }), 404
+    dados, erro = validar_campos(corpo, parcial=True)
+    if erro:
+        return jsonify({"erro": erro}), 400
 
-    dados = request.get_json(silent=True)
+    municipios()[chave].update(dados)
+    return jsonify({"mensagem": "Município atualizado com sucesso.", chave: municipios()[chave]})
 
-    if not isinstance(dados, dict) or not dados:
-        return jsonify({
-            "erro": "Envie os dados para atualização em formato JSON."
-        }), 400
-
-    # Atualiza somente os campos enviados
-    campos_permitidos = [
-        "id_ibge",
-        "estado",
-        "sigla_uf",
-        "capital",
-        "populacao_estimada"
-    ]
-
-    for campo, valor in dados.items():
-        if campo in campos_permitidos:
-            municipios[nome][campo] = valor
-
-    return jsonify({
-        "mensagem": "Município atualizado com sucesso!",
-        "municipio": {
-            nome: municipios[nome]
-        }
-    }), 200
-
-
-# ==========================================
-# 5. EXCLUIR MUNICÍPIO
-# DELETE /municipios/<nome>
-# ==========================================
 
 @app.route("/municipios/<nome>", methods=["DELETE"])
 def excluir_municipio(nome):
-
-    municipios = municipios_nordeste_dataset["municipios"]
-
-    if nome not in municipios:
-        return jsonify({
-            "erro": "Município não encontrado."
-        }), 404
-
-    # Remove o município do dicionário
-    del municipios[nome]
-
+    chave = achar_chave(nome)
+    if chave is None:
+        return jsonify({"erro": f"Município '{nome}' não encontrado."}), 404
+    removido = municipios().pop(chave)
     atualizar_total()
-
-    return jsonify({
-        "mensagem": f"Município {nome} excluído com sucesso!"
-    }), 200
+    return jsonify({"mensagem": f"Município '{chave}' removido com sucesso.", chave: removido})
 
 
-# ==========================================
-# 6. DOWNLOAD DOS MUNICÍPIOS EM JSON
-# GET /municipios.json
-# ==========================================
-
-@app.route("/municipios.json", methods=["GET"])
-def baixar_json():
-
+@app.route("/download-json", methods=["GET"])
+def download_json():
+    """Baixa um arquivo JSON com todos os municípios do dicionário."""
     atualizar_total()
-
-    conteudo = json.dumps(
-        municipios_nordeste_dataset,
-        ensure_ascii=False,
-        indent=4
-    )
-
+    conteudo = json.dumps(municipios_nordeste_dataset, ensure_ascii=False, indent=4)
     return Response(
         conteudo,
         mimetype="application/json",
-        headers={
-            "Content-Disposition":
-                "attachment; filename=municipios_nordeste.json"
-        }
+        headers={"Content-Disposition": "attachment; filename=municipios_nordeste.json"},
     )
 
 
-# ==========================================
-# EXECUÇÃO DO SERVIDOR
-# ==========================================
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    # host 0.0.0.0 permite acesso pelo GitHub Codespaces
+    app.run(host="0.0.0.0", port=5000, debug=True)
